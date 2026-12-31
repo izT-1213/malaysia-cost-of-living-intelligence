@@ -323,7 +323,7 @@ def test_daily_insight_basket_uses_shared_window_and_median_reference():
             "TEPUNG GANDUM", "BAWANG BESAR", "KENTANG", "KUBIS BULAT",
             "TOMATO", "KANGKUNG",
         ],
-        "unit": ["10 kg", "1kg", "30 biji", "1kg", "1kg", "1kg", "1kg", "1kg", "1kg", "1kg"],
+        "unit": ["10KG", "1kg", "30 biji", "1kg", "1kg", "1kg", "1kg", "1kg", "1kg", "1kg"],
         "item_category": [
             "BERAS", "AYAM", "TELUR", "MINYAK DAN LEMAK", "TEPUNG", "BAWANG",
             "UBI KENTANG", "SAYUR-SAYURAN", "SAYUR-SAYURAN", "SAYUR-SAYURAN",
@@ -354,6 +354,12 @@ def test_daily_insight_basket_uses_shared_window_and_median_reference():
     assert payload["metric_contract"]["observed_day_count"] == 7
     assert payload["metric_contract"]["complete_state_count"] == 3
     assert payload["metric_snapshot_id"] == metric_snapshot_id(payload["metric_contract"])
+
+    wrong_size_lookup = item_lookup.with_columns(
+        pl.when(pl.col("item_code") == 1).then(pl.lit("5kg")).otherwise(pl.col("unit")).alias("unit")
+    )
+    wrong_size = build_daily_insight_payload(summary, date(2026, 8, 8), wrong_size_lookup)
+    assert wrong_size.get("reference_basket") is None
 
 
 def test_daily_insight_payload_allows_no_complete_reference_basket():
