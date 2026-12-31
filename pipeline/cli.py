@@ -21,6 +21,7 @@ from pipeline.insights import (
     build_daily_insight_payload,
     build_monthly_insight_payload,
     generate_insight_bundle,
+    normalize_basket_unit,
 )
 from pipeline.storage.supabase import (
     cleanup_daily_tables_before,
@@ -239,7 +240,7 @@ def main() -> None:
                 int(row["item_code"])
                 for row in item_lookup_frame.to_dicts()
                 if str(row.get("item_category")) == category
-                and str(row.get("unit", "")).strip().lower() == unit.lower()
+                and normalize_basket_unit(row.get("unit")) == normalize_basket_unit(unit)
                 and name_rule(str(row.get("item", "")).upper())
             })
         complete_premise_count = sum(
