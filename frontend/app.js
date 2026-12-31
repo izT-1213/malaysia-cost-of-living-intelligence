@@ -448,10 +448,14 @@ function populateCustomItemOptions() {
   });
 }
 
+function normalizeBasketUnit(unit) {
+  return String(unit ?? "").replace(/\s+/g, "").toLowerCase();
+}
+
 function eligibleItemsForEntry(entry) {
   const rule = basketRules.find((candidate) => candidate.label === entry.label);
   return availableItems.filter((item) => item.item_category === entry.category
-    && item.unit.trim().toLowerCase() === entry.unit.toLowerCase()
+    && normalizeBasketUnit(item.unit) === normalizeBasketUnit(entry.unit)
     && (!rule || rule.name(item.item.toUpperCase())));
 }
 
@@ -767,7 +771,7 @@ function resolveBasketComponents(items) {
   return basketRules.map((rule) => ({
     ...rule,
     itemCodes: items
-      .filter((item) => item.item_category === rule.category && item.unit.trim().toLowerCase() === rule.unit.toLowerCase() && rule.name(item.item.toUpperCase()))
+      .filter((item) => item.item_category === rule.category && normalizeBasketUnit(item.unit) === normalizeBasketUnit(rule.unit) && rule.name(item.item.toUpperCase()))
       .map((item) => item.item_code),
   }));
 }
@@ -965,7 +969,7 @@ document.querySelector("#add-basket-item").addEventListener("click", () => {
   const item = availableItems.find((entry) => String(entry.item_code) === customItem.value);
   const quantity = Number(customQuantity.value);
   const matchingRule = item && basketRules.find((rule) => rule.category === customCategory.value
-    && rule.unit.toLowerCase() === item.unit.trim().toLowerCase() && rule.name(item.item.toUpperCase()));
+    && normalizeBasketUnit(rule.unit) === normalizeBasketUnit(item.unit) && rule.name(item.item.toUpperCase()));
   const label = item ? matchingRule?.label || customCategory.value : customCategory.value;
   const unit = customUnit.value || item?.unit || "";
   if ((customItem.value !== "__any__" && !item) || !Number.isFinite(quantity) || quantity <= 0) return;
