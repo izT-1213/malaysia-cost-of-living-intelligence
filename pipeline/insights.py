@@ -46,6 +46,11 @@ REFERENCE_BASKET_RULES = [
 ]
 
 
+def normalize_basket_unit(unit: object) -> str:
+    """Ignore formatting differences while preserving the package size."""
+    return "".join(str(unit or "").split()).lower()
+
+
 def _median(values: list[float]) -> float:
     """Return a deterministic median for a non-empty list."""
     ordered = sorted(values)
@@ -171,7 +176,7 @@ def build_daily_insight_payload(
             component_codes[label] = [
                 code for code, row in lookup.items()
                 if str(row["item_category"]) == category
-                and str(row["unit"]).strip().lower() == unit.lower()
+                and normalize_basket_unit(row["unit"]) == normalize_basket_unit(unit)
                 and name_rule(str(row["item"]).upper())
             ]
 
